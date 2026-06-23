@@ -1,0 +1,88 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String?
+  email     String   @unique
+  image     String?
+  role      String   @default("user") // "user" | "admin" | "researcher"
+  createdAt DateTime @default(now())
+}
+
+model Dataset {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  type        String   // "csv" | "json" | "shapefile" | "image"
+  fileUrl     String
+  uploadedBy  String   // User email or name
+  createdAt   DateTime @default(now())
+}
+
+model Species {
+  id                 String       @id @default(uuid())
+  scientificName     String       @unique
+  commonName         String
+  family             String
+  habitat            String       // "Benthic", "Pelagic", "Demersal", etc.
+  conservationStatus String       // "Least Concern", "Vulnerable", "Endangered", "Critically Endangered"
+  distribution       String       // geographical distribution text
+  imageUrl           String
+  fishRecords        FishRecord[]
+}
+
+model FishRecord {
+  id        String   @id @default(uuid())
+  speciesId String
+  species   Species  @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  region    String   // "Arabian Sea", "Bay of Bengal", "Indian Ocean", etc.
+  abundance Int
+  date      DateTime @default(now())
+}
+
+model OceanParameter {
+  id           String   @id @default(uuid())
+  location     String   // e.g., "12.5° N, 72.3° E"
+  temperature  Float    // in Celsius
+  salinity     Float    // in PSU
+  oxygen       Float    // in ml/L
+  chlorophyll  Float    // in mg/m3
+  currentSpeed Float    // in m/s
+  timestamp    DateTime @default(now())
+}
+
+model eDNARecord {
+  id              String   @id @default(uuid())
+  speciesName     String
+  sequence        String   // DNA sequence (A, T, C, G)
+  similarityScore Float    // e.g., 99.8
+  detectedAt      DateTime @default(now())
+}
+
+model OtolithRecord {
+  id                       String   @id @default(uuid())
+  imageUrl                 String
+  species                  String   // Predicted species name
+  classificationConfidence Float    // e.g., 0.94
+}
+
+model Survey {
+  id         String   @id @default(uuid())
+  surveyName String
+  location   String
+  date       DateTime @default(now())
+}
+
+model AnalyticsReport {
+  id        String   @id @default(uuid())
+  title     String
+  summary   String
+  createdAt DateTime @default(now())
+}
